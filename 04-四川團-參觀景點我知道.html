@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>參觀景點我知道</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: "Microsoft JhengHei", "微軟正黑體", sans-serif;
+        }
+        
+        body {
+            background: #f5f7fa;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .game-title {
+            color: #2c3e50;
+            font-size: 2.5rem;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 800px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .instructions {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 0 6px 6px 0;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+        
+        .spots-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 25px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .spot {
+            width: 160px;
+            height: 70px;
+            background: linear-gradient(145deg, #6a11cb, #2575fc);
+            color: white;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: grab;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            padding: 8px;
+        }
+        
+        .cities-container {
+            display: flex;
+            justify-content: space-around;
+            gap: 25px;
+            margin-top: 15px;
+        }
+        
+        .city {
+            width: 45%;
+            min-height: 280px;
+            border: 2px dashed #7f8c8d;
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .city-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 12px;
+            color: #2c3e50;
+            text-align: center;
+            width: 100%;
+            padding: 8px;
+            border-radius: 6px;
+        }
+        
+        #city-chengdu .city-title {
+            background: rgba(46, 204, 113, 0.15);
+        }
+        
+        #city-zigong .city-title {
+            background: rgba(155, 89, 182, 0.15);
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+            justify-content: center;
+        }
+        
+        button {
+            padding: 10px 20px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        #check-btn {
+            background: #2ecc71;
+            color: white;
+        }
+        
+        #reset-btn {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .message {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            text-align: center;
+            display: none;
+        }
+        
+        .success {
+            background: rgba(46, 204, 113, 0.2);
+            color: #27ae60;
+            display: block;
+        }
+        
+        .error {
+            background: rgba(231, 76, 60, 0.2);
+            color: #c0392b;
+            display: block;
+        }
+        
+        .spot.correct {
+            background: linear-gradient(145deg, #2ecc71, #27ae60);
+        }
+        
+        .spot.incorrect {
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
+        }
+        
+        .counter {
+            font-size: 1.1rem;
+            margin-top: 8px;
+            text-align: center;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+        
+        .error-details {
+            margin-top: 10px;
+            padding: 10px;
+            background: #fff3f3;
+            border-radius: 6px;
+            border-left: 4px solid #e74c3c;
+            display: none;
+        }
+        
+        .error-details.show {
+            display: block;
+        }
+        
+        .error-item {
+            margin: 5px 0;
+            padding: 5px;
+            background: #ffecec;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <h1 class="game-title">參觀景點我知道</h1>
+    
+    <div class="game-container">
+        <div class="instructions">
+            <p>將下列景點拖放到正確的城市區域中：</p>
+        </div>
+        
+        <div class="spots-container">
+            <div class="spot" draggable="true" id="whc">武侯祠</div>
+            <div class="spot" draggable="true" id="klbwg">恐龍博物館</div>
+            <div class="spot" draggable="true" id="shj">燊海井</div>
+            <div class="spot" draggable="true" id="sckjg">四川省科技館</div>
+            <div class="spot" draggable="true" id="jlgj">錦里古街</div>
+            <div class="spot" draggable="true" id="dxm">大熊貓繁育研究基地</div>
+            <div class="spot" draggable="true" id="ylsbwg">鹽業歷史博物館</div>
+            <div class="spot" draggable="true" id="cdsbwg">成都市博物館</div>
+        </div>
+        
+        <div class="counter">已放置: <span id="placed-count">0</span>/8</div>
+        
+        <div class="cities-container">
+            <div class="city" id="city-chengdu">
+                <div class="city-title">成都</div>
+            </div>
+            <div class="city" id="city-zigong">
+                <div class="city-title">自貢</div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button id="check-btn">檢查答案</button>
+            <button id="reset-btn">重置遊戲</button>
+        </div>
+        
+        <div class="message" id="message"></div>
+        <div class="error-details" id="error-details"></div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 獲取所有景點元素
+            const spots = document.querySelectorAll('.spot');
+            // 獲取城市容器
+            const chengdu = document.getElementById('city-chengdu');
+            const zigong = document.getElementById('city-zigong');
+            // 獲取按鈕和消息元素
+            const checkBtn = document.getElementById('check-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const message = document.getElementById('message');
+            const placedCount = document.getElementById('placed-count');
+            const errorDetails = document.getElementById('error-details');
+            
+            // 正確分類
+            const correctClassification = {
+                'whc': 'chengdu',
+                'klbwg': 'zigong',
+                'shj': 'zigong',
+                'sckjg': 'chengdu',
+                'jlgj': 'chengdu',
+                'dxm': 'chengdu',
+                'ylsbwg': 'zigong',
+                'cdsbwg': 'chengdu'
+            };
+            
+            // 景點名稱映射
+            const spotNames = {
+                'whc': '武侯祠',
+                'klbwg': '恐龍博物館',
+                'shj': '燊海井',
+                'sckjg': '四川省科技館',
+                'jlgj': '錦里古街',
+                'dxm': '大熊貓繁育研究基地',
+                'ylsbwg': '鹽業歷史博物館',
+                'cdsbwg': '成都市博物館'
+            };
+            
+            // 城市名稱映射
+            const cityNames = {
+                'chengdu': '成都',
+                'zigong': '自貢'
+            };
+            
+            // 為每個景點添加拖拽事件
+            spots.forEach(spot => {
+                spot.addEventListener('dragstart', dragStart);
+                spot.addEventListener('dragend', dragEnd);
+            });
+            
+            // 為城市添加拖拽事件
+            const cities = [chengdu, zigong];
+            cities.forEach(city => {
+                city.addEventListener('dragover', dragOver);
+                city.addEventListener('dragenter', dragEnter);
+                city.addEventListener('dragleave', dragLeave);
+                city.addEventListener('drop', drop);
+            });
+            
+            // 拖拽開始
+            function dragStart(e) {
+                this.classList.add('dragging');
+                e.dataTransfer.setData('text/plain', this.id);
+            }
+            
+            // 拖拽結束
+            function dragEnd() {
+                this.classList.remove('dragging');
+            }
+            
+            // 拖拽經過目標上方
+            function dragOver(e) {
+                e.preventDefault();
+            }
+            
+            // 進入目標區域
+            function dragEnter(e) {
+                e.preventDefault();
+                this.classList.add('hovered');
+            }
+            
+            // 離開目標區域
+            function dragLeave() {
+                this.classList.remove('hovered');
+            }
+            
+            // 放置元素
+            function drop(e) {
+                e.preventDefault();
+                this.classList.remove('hovered');
+                
+                const id = e.dataTransfer.getData('text/plain');
+                const draggable = document.getElementById(id);
+                
+                // 如果景點已經在其他城市中，先移除
+                cities.forEach(city => {
+                    if (city.contains(draggable)) {
+                        city.removeChild(draggable);
+                    }
+                });
+                
+                // 將景點添加到當前城市
+                this.appendChild(draggable);
+                
+                // 更新計數器
+                updatePlacementCount();
+            }
+            
+            // 更新已放置景點計數
+            function updatePlacementCount() {
+                let count = 0;
+                cities.forEach(city => {
+                    count += city.querySelectorAll('.spot').length;
+                });
+                placedCount.textContent = count;
+            }
+            
+            // 檢查答案
+            checkBtn.addEventListener('click', function() {
+                let allCorrect = true;
+                let correctCount = 0;
+                let errorList = [];
+                
+                // 重置所有景點的樣式
+                spots.forEach(spot => {
+                    spot.classList.remove('correct', 'incorrect');
+                });
+                
+                // 檢查每個城市中的景點
+                cities.forEach(city => {
+                    const citySpots = city.querySelectorAll('.spot');
+                    const cityId = city.id.replace('city-', '');
+                    
+                    citySpots.forEach(spot => {
+                        const spotId = spot.id;
+                        if (correctClassification[spotId] === cityId) {
+                            spot.classList.add('correct');
+                            correctCount++;
+                        } else {
+                            spot.classList.add('incorrect');
+                            allCorrect = false;
+                            
+                            // 記錄錯誤信息
+                            errorList.push({
+                                spot: spotNames[spotId],
+                                currentCity: cityNames[cityId],
+                                correctCity: cityNames[correctClassification[spotId]]
+                            });
+                        }
+                    });
+                });
+                
+                // 顯示錯誤詳情
+                displayErrorDetails(errorList);
+                
+                // 顯示結果消息
+                if (allCorrect && correctCount === 8) {
+                    message.textContent = '恭喜！全部正確！';
+                    message.className = 'message success';
+                } else {
+                    message.textContent = `答對了 ${correctCount} 個，請檢查錯誤的分類！`;
+                    message.className = 'message error';
+                }
+            });
+            
+            // 顯示錯誤詳情
+            function displayErrorDetails(errorList) {
+                if (errorList.length === 0) {
+                    errorDetails.classList.remove('show');
+                    return;
+                }
+                
+                let html = '<h3>錯誤詳情：</h3>';
+                errorList.forEach(error => {
+                    html += `<div class="error-item">
+                        <strong>${error.spot}</strong> 不應該在 ${error.currentCity}，應該在 ${error.correctCity}
+                    </div>`;
+                });
+                
+                errorDetails.innerHTML = html;
+                errorDetails.classList.add('show');
+            }
+            
+            // 重置遊戲
+            resetBtn.addEventListener('click', function() {
+                // 重置所有景點的位置
+                const spotsContainer = document.querySelector('.spots-container');
+                spots.forEach(spot => {
+                    spot.classList.remove('correct', 'incorrect', 'dragging');
+                    spotsContainer.appendChild(spot);
+                });
+                
+                // 重置消息
+                message.className = 'message';
+                message.textContent = '';
+                
+                // 重置錯誤詳情
+                errorDetails.classList.remove('show');
+                errorDetails.innerHTML = '';
+                
+                // 重置計數器
+                placedCount.textContent = '0';
+            });
+        });
+    </script>
+</body>
+</html>
